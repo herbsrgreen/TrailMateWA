@@ -491,7 +491,7 @@ function App() {
 
   const navigationItems = [
     { id: "map", label: "Map", icon: "⌖" },
-    { id: "trails", label: "Locations", icon: "⌁" },
+    { id: "trails", label: "Trails", icon: "⌁" },
     { id: "ride", label: "Ride", icon: "↗" },
     { id: "downloads", label: "Downloads", icon: "↓" },
   ];
