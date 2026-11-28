@@ -14,30 +14,33 @@ const MAX_RIDE_GPS_ACCURACY_METERS = 15;
 const MIN_RIDE_POINT_DISTANCE_METERS = 5;
 const STATIONARY_SPEED_METERS_PER_SECOND = 0.5;
 const RIDE_LOCATIONS = [
-  "Geraldton",
-  "Dwellingup",
-  "Bindoon",
-  "Collie",
-  "Margaret River",
-  "Nannup (Tank 7)",
-  "Wellington Dam",
   "Albany",
-  "Mundaring",
+  "Bindoon",
+  "Collie & Bunbury",
+  "Dwellingup",
+  "Goat Farm / Greenmount",
+  "Jarrahdale / Langford Park",
+  "Joondalup",
+  "Kalamunda",
+  "Margaret River",
+  "Nannup Pine Ridge MTB Park",
+  "Nannup Tank 7",
+  "Pemberton",
 ];
 const trailsByFeatured = [...trails].sort(
   (firstTrail, secondTrail) =>
     Number(Boolean(secondTrail.featured)) -
     Number(Boolean(firstTrail.featured)),
 );
-const trailsByLocation = trailsByFeatured.reduce((groups, trail) => {
-  const locationTrails = groups.get(trail.location) ?? [];
-  locationTrails.push(trail);
-  groups.set(trail.location, locationTrails);
-  return groups;
-}, new Map());
-RIDE_LOCATIONS.forEach((location) => {
-  if (!trailsByLocation.has(location)) {
-    trailsByLocation.set(location, []);
+const trailsByLocation = new Map(
+  RIDE_LOCATIONS.map((location) => [location, []]),
+);
+trailsByFeatured.forEach((trail) => {
+  const locationTrails = trailsByLocation.get(trail.location);
+  if (locationTrails) {
+    locationTrails.push(trail);
+  } else {
+    trailsByLocation.set(trail.location, [trail]);
   }
 });
 
@@ -488,7 +491,7 @@ function App() {
 
   const navigationItems = [
     { id: "map", label: "Map", icon: "⌖" },
-    { id: "trails", label: "Trails", icon: "⌁" },
+    { id: "trails", label: "Locations", icon: "⌁" },
     { id: "ride", label: "Ride", icon: "↗" },
     { id: "downloads", label: "Downloads", icon: "↓" },
   ];
@@ -631,11 +634,11 @@ function App() {
       )}
 
       {currentPage === "trails" && (
-        <section className="content-sheet trails-sheet" aria-labelledby="trails-title">
+        <section className="content-sheet trails-sheet" aria-labelledby="locations-title">
           <div className="sheet-heading">
             <div>
               <span className="eyebrow">FIND YOUR NEXT RIDE</span>
-              <h1 id="trails-title">Trails</h1>
+              <h1 id="locations-title">Locations</h1>
             </div>
             <span className="trail-count">
               {selectedTrailLocation

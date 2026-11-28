@@ -18,7 +18,7 @@
   {
     "id": "goat-farm-mtb-park",
     "name": "Goat Farm MTB Park",
-    "location": "Goat Farm",
+    "location": "Goat Farm / Greenmount",
     "difficulty": "Advanced",
     "distance": 3.6,
     "description": "A compact, technical ride at Goat Farm, with steep lines, rocky features and fast descents.",
@@ -384,7 +384,7 @@
   {
     "id": "jarrahdale-mtb-trail-loop",
     "name": "Jarrahdale MTB Trail Loop",
-    "location": "Jarrahdale",
+    "location": "Jarrahdale / Langford Park",
     "difficulty": "Intermediate",
     "distance": 8,
     "description": "An example forest loop near Jarrahdale, combining rolling jarrah-country climbs with flowing singletrack descents.",
@@ -395,7 +395,7 @@
   {
     "id": "wambenger-collie-mtb-loop",
     "name": "Wambenger MTB Loop",
-    "location": "Collie",
+    "location": "Collie & Bunbury",
     "difficulty": "Advanced",
     "distance": 12,
     "description": "An example ride in Collie's Wambenger trail area, with forest singletrack, technical features and punchy climbs.",
