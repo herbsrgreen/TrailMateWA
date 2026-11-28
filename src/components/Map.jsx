@@ -166,7 +166,22 @@ function fitToTrail(map, trailId) {
       (trailBounds, coordinate) => trailBounds.extend(coordinate),
       new LngLatBounds(),
     );
+    const boundsCoordinates = bounds.toArray();
+    console.info("[TrailMate] Fitting selected trail route", {
+      trailName: trail.name,
+      route: trail.route,
+      routeCoordinateCount: coordinates.length,
+      bounds: boundsCoordinates,
+    });
     map.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });
+    map.once("moveend", () => {
+      console.info("[TrailMate] Selected trail camera settled", {
+        trailName: trail.name,
+        routeCoordinateCount: coordinates.length,
+        bounds: boundsCoordinates,
+        finalMapCenter: map.getCenter().toArray(),
+      });
+    });
     map.fitBounds(bounds, {
       padding: { top: 80, right: 20, bottom: 100, left: 20 },
       maxZoom: 15,
@@ -490,11 +505,14 @@ function Map({
         locations.current.coordinates,
         locations.current.savedCarLocation,
       );
-      if (locations.current.isRecordingRide && locations.current.coordinates) {
+      if (selectedTrailIdRef.current) {
+        fitToTrail(mapInstance, selectedTrailIdRef.current);
+      } else if (
+        locations.current.isRecordingRide &&
+        locations.current.coordinates
+      ) {
         const { latitude, longitude } = locations.current.coordinates;
         mapInstance.jumpTo({ center: [longitude, latitude], zoom: 17 });
-      } else if (selectedTrailIdRef.current) {
-        fitToTrail(mapInstance, selectedTrailIdRef.current);
       } else if (locations.current.coordinates) {
         const { latitude, longitude } = locations.current.coordinates;
         mapInstance.flyTo({ center: [longitude, latitude], zoom: 14 });
@@ -572,9 +590,11 @@ function Map({
     if (coordinates) {
       const currentPosition = [coordinates.longitude, coordinates.latitude];
       if (isRecordingRide) {
-        mapInstance.setCenter(currentPosition);
-        if (!wasRecordingRide.current) {
-          mapInstance.setZoom(17);
+        if (!selectedTrailId) {
+          mapInstance.setCenter(currentPosition);
+          if (!wasRecordingRide.current) {
+            mapInstance.setZoom(17);
+          }
         }
         wasRecordingRide.current = true;
       } else {
