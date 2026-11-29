@@ -17,6 +17,8 @@ const CAR_DISTANCE_SOURCE_ID = "car-distance";
 const CAR_DISTANCE_LAYER_ID = "car-distance-line";
 const MTB_TRAILS_SOURCE_ID = "mtb-trails";
 const MTB_TRAILS_LAYER_ID = "mtb-trails-line";
+const MTB_TRAIL_DIRECTIONS_LAYER_ID = "mtb-trail-directions";
+const MTB_TRAIL_REVERSE_DIRECTIONS_LAYER_ID = "mtb-trail-reverse-directions";
 const MTB_TRAIL_LABELS_LAYER_ID = "mtb-trail-labels";
 const RIDE_BREADCRUMB_SOURCE_ID = "ride-breadcrumbs";
 const RIDE_BREADCRUMB_LAYER_ID = "ride-breadcrumbs-line";
@@ -25,6 +27,12 @@ const CURRENT_LOCATION_ARROW_PATH = "M20 2L36 38 20 29 4 38Z";
 const TRAILHEAD_PIN_PATH =
   "M50 4C24 4 5 23 5 49c0 30 45 58 45 58s45-28 45-58C95 23 76 4 50 4Z";
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+const TRAIL_DIRECTION_COLORS = {
+  easy: "#2e9d45",
+  intermediate: "#2878d0",
+  difficult: "#111111",
+  unrated: "#808080",
+};
 
 setWorkerUrl(mapLibreWorkerUrl);
 
@@ -49,21 +57,70 @@ function getDifficultyColorExpression() {
     "match",
     ["get", "difficulty"],
     "Easy",
-    "#2e9d45",
+    TRAIL_DIRECTION_COLORS.easy,
     "Moderate",
-    "#2878d0",
+    TRAIL_DIRECTION_COLORS.intermediate,
     "Blue",
-    "#2878d0",
+    TRAIL_DIRECTION_COLORS.intermediate,
     "Intermediate",
-    "#2878d0",
+    TRAIL_DIRECTION_COLORS.intermediate,
     "Difficult",
-    "#111111",
+    TRAIL_DIRECTION_COLORS.difficult,
     "Advanced",
-    "#111111",
+    TRAIL_DIRECTION_COLORS.difficult,
     "Unrated",
-    "#808080",
-    "#808080",
+    TRAIL_DIRECTION_COLORS.unrated,
+    TRAIL_DIRECTION_COLORS.unrated,
   ];
+}
+
+function getTrailDirectionImageExpression() {
+  return [
+    "match",
+    ["get", "difficulty"],
+    "Easy",
+    "trail-direction-easy",
+    "Moderate",
+    "trail-direction-intermediate",
+    "Blue",
+    "trail-direction-intermediate",
+    "Intermediate",
+    "trail-direction-intermediate",
+    "Difficult",
+    "trail-direction-difficult",
+    "Advanced",
+    "trail-direction-difficult",
+    "trail-direction-unrated",
+  ];
+}
+
+function addTrailDirectionImages(map) {
+  Object.entries(TRAIL_DIRECTION_COLORS).forEach(([difficulty, color]) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 24;
+    canvas.height = 24;
+    const context = canvas.getContext("2d");
+    if (!context) {
+      throw new Error("Unable to create trail direction arrow image.");
+    }
+
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    context.beginPath();
+    context.moveTo(6, 6);
+    context.lineTo(17, 12);
+    context.lineTo(6, 18);
+    context.strokeStyle = "#ffffff";
+    context.lineWidth = 5;
+    context.stroke();
+    context.strokeStyle = color;
+    context.lineWidth = 3;
+    context.stroke();
+    map.addImage(
+      `trail-direction-${difficulty}`,
+      context.getImageData(0, 0, canvas.width, canvas.height),
+    );
+  });
 }
 
 function updateConnectionLine(map, coordinates, savedCarLocation) {
@@ -217,6 +274,7 @@ function getTrailsGeoJson() {
           properties: {
             id: trail.id,
             difficulty: trail.difficulty,
+            directionality: trail.directionality ?? "one-way",
             label: "",
           },
           geometry: getTrailRouteGeometry(trail.route),
@@ -408,6 +466,72 @@ function Map({
           "line-opacity": 1,
         },
       });
+      try {
+        addTrailDirectionImages(mapInstance);
+      } catch (error) {
+        setMapError(`Unable to render trail direction arrows: ${error.message}`);
+        return;
+      }
+      const selectedRouteFilter = [
+        "all",
+        [
+          "any",
+          ["==", ["geometry-type"], "LineString"],
+          ["==", ["geometry-type"], "MultiLineString"],
+        ],
+        ["==", ["get", "id"], selectedTrailIdRef.current ?? ""],
+      ];
+      const directionLayout = {
+        "symbol-placement": "line",
+        "symbol-spacing": 90,
+        "icon-image": getTrailDirectionImageExpression(),
+        "icon-size": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          9,
+          0.5,
+          12,
+          0.65,
+          15,
+          0.8,
+          18,
+          0.9,
+        ],
+        "icon-rotation-alignment": "map",
+        "icon-keep-upright": false,
+        "icon-allow-overlap": true,
+        "icon-ignore-placement": true,
+        "icon-padding": 2,
+        visibility: selectedTrailIdRef.current ? "visible" : "none",
+      };
+      mapInstance.addLayer({
+        id: MTB_TRAIL_DIRECTIONS_LAYER_ID,
+        type: "symbol",
+        source: MTB_TRAILS_SOURCE_ID,
+        filter: selectedRouteFilter,
+        layout: directionLayout,
+        paint: {
+          "icon-translate": [0, 3],
+        },
+      });
+      mapInstance.addLayer({
+        id: MTB_TRAIL_REVERSE_DIRECTIONS_LAYER_ID,
+        type: "symbol",
+        source: MTB_TRAILS_SOURCE_ID,
+        filter: [
+          "all",
+          ...selectedRouteFilter.slice(1),
+          ["==", ["get", "directionality"], "two-way"],
+        ],
+        layout: {
+          ...directionLayout,
+          "icon-rotate": 180,
+        },
+        paint: {
+          "icon-translate": [0, -3],
+        },
+      });
       mapInstance.addSource(RIDE_BREADCRUMB_SOURCE_ID, {
         type: "geojson",
         data: getRideBreadcrumbsGeoJson(ridePointsRef.current),
@@ -550,6 +674,29 @@ function Map({
       getDifficultyColorExpression(),
     );
     const trailVisibility = selectedTrailId ? "visible" : "none";
+    const selectedRouteFilter = [
+      "all",
+      [
+        "any",
+        ["==", ["geometry-type"], "LineString"],
+        ["==", ["geometry-type"], "MultiLineString"],
+      ],
+      ["==", ["get", "id"], selectedTrailId ?? ""],
+    ];
+    [MTB_TRAIL_DIRECTIONS_LAYER_ID, MTB_TRAIL_REVERSE_DIRECTIONS_LAYER_ID]
+      .forEach((layerId) => {
+        mapInstance.setFilter(
+          layerId,
+          layerId === MTB_TRAIL_REVERSE_DIRECTIONS_LAYER_ID
+            ? [
+                "all",
+                ...selectedRouteFilter.slice(1),
+                ["==", ["get", "directionality"], "two-way"],
+              ]
+            : selectedRouteFilter,
+        );
+        mapInstance.setLayoutProperty(layerId, "visibility", trailVisibility);
+      });
     mapInstance.setLayoutProperty(
       MTB_TRAILS_LAYER_ID,
       "visibility",
