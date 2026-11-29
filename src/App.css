@@ -299,7 +299,7 @@
   right: 16px;
   bottom: calc(86px + env(safe-area-inset-bottom));
   left: 16px;
-  max-height: min(30dvh, 190px);
+  max-height: min(50dvh, 320px);
   overflow-y: auto;
   max-width: 720px;
   margin: 0 auto;
@@ -455,6 +455,57 @@
   line-height: 1.55;
 }
 
+.trailhead-details {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  margin: 10px 0;
+  border: 1px solid #e8eee6;
+  border-radius: 15px;
+  background: #f8faf6;
+}
+
+.trailhead-details-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.trailhead-details-heading h2 {
+  margin: 0;
+  color: #68766b;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 1px;
+}
+
+.trailhead-status {
+  color: #8a5548;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.trailhead-status.is-available {
+  color: #24643b;
+}
+
+.trailhead-coordinates {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+  color: #79837d;
+  font-size: 11px;
+}
+
+.trailhead-coordinates strong {
+  color: #28392f;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
 .difficulty-dot {
   width: 8px;
   height: 8px;
@@ -505,6 +556,13 @@
   box-shadow: 0 6px 15px rgb(35 128 68 / 24%);
   cursor: pointer;
   transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.trailhead-navigation {
+  min-height: 38px;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  text-decoration: none;
 }
 
 .trail-card-button > span {

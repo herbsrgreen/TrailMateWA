@@ -36,3 +36,37 @@
   line-height: 1;
   filter: drop-shadow(0 1px 2px rgb(0 0 0 / 50%));
 }
+
+.trailhead-popup {
+  display: grid;
+  gap: 8px;
+  color: #1d2923;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.trailhead-popup > strong {
+  color: #173d31;
+  font-size: 14px;
+}
+
+.trailhead-popup > p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.trailhead-popup-navigation {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #238044;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 750;
+  text-align: center;
+  text-decoration: none;
+}
+
+.trailhead-popup-navigation:focus-visible {
+  outline: 3px solid #8a9e3f;
+  outline-offset: 3px;
+}

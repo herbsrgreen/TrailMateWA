@@ -4,6 +4,7 @@ import CarLocationPanel from "./components/CarLocationPanel";
 import Header from "./components/Header";
 import RideRecorder from "./components/RideRecorder";
 import trails from "./data/trails.json";
+import { getTrailheadNavigationUrl } from "./utils/trailheadNavigation";
 
 const TrailMap = lazy(() => import("./components/Map"));
 
@@ -183,6 +184,9 @@ function App() {
       ? selectedTrail.distance
       : `~${formatTrailLength(selectedTrail.distance * 1000)}`
     : null;
+  const trailhead = selectedTrail?.trailhead;
+  const trailheadNavigationUrl = getTrailheadNavigationUrl(trailhead);
+  const hasTrailheadCoordinates = trailheadNavigationUrl !== null;
 
   const selectTrail = (trailId) => {
     setSelectedTrailId(trailId);
@@ -573,7 +577,7 @@ function App() {
           className={`trail-card${isTrailCardExpanded ? " is-expanded" : ""}`}
           aria-labelledby="selected-trail-name"
           onClick={(event) => {
-            if (!event.target.closest("button")) {
+            if (!event.target.closest("button, a")) {
               setIsTrailCardExpanded((isExpanded) => !isExpanded);
             }
           }}>
@@ -599,6 +603,33 @@ function App() {
               ×
             </button>
           </div>
+          <section
+            className="trailhead-details"
+            aria-labelledby="selected-trailhead-heading">
+            <div className="trailhead-details-heading">
+              <h2 id="selected-trailhead-heading">TRAILHEAD</h2>
+              <span
+                className={`trailhead-status${hasTrailheadCoordinates ? " is-available" : ""}`}>
+                {hasTrailheadCoordinates ? "Available" : "Not available"}
+              </span>
+            </div>
+            <p className="trailhead-coordinates">
+              <span>Coordinates</span>
+              <strong>
+                {hasTrailheadCoordinates
+                  ? `${trailhead.latitude.toFixed(5)}, ${trailhead.longitude.toFixed(5)}`
+                  : "Unavailable"}
+              </strong>
+            </p>
+            {trailheadNavigationUrl && (
+              <a
+                className="trail-card-button trailhead-navigation"
+                href={trailheadNavigationUrl}>
+                <span aria-hidden="true">↗</span>
+                Navigate to Trailhead
+              </a>
+            )}
+          </section>
           <div className="trail-card-stats">
             <div>
               <span className="trail-stat-label">DIFFICULTY</span>

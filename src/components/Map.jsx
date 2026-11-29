@@ -4,12 +4,14 @@ import {
   Map as MapLibreMap,
   Marker,
   NavigationControl,
+  Popup,
   setWorkerUrl,
 } from "maplibre-gl";
 import mapLibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import trails from "../data/trails.json";
 import { getTrailRouteGeometry } from "../data/trailRoutes";
+import { getTrailheadNavigationUrl } from "../utils/trailheadNavigation";
 import "./Map.css";
 
 const WESTERN_AUSTRALIA_CENTER = [115.86, -31.951];
@@ -35,22 +37,6 @@ const TRAIL_DIRECTION_COLORS = {
 };
 
 setWorkerUrl(mapLibreWorkerUrl);
-
-function getTrailheadColor(difficulty) {
-  switch (difficulty) {
-    case "Easy":
-      return "#2e9d45";
-    case "Moderate":
-    case "Blue":
-    case "Intermediate":
-      return "#2878d0";
-    case "Difficult":
-    case "Advanced":
-      return "#111111";
-    default:
-      return "#808080";
-  }
-}
 
 function getDifficultyColorExpression() {
   return [
@@ -223,6 +209,13 @@ function fitToTrail(map, trailId) {
       (trailBounds, coordinate) => trailBounds.extend(coordinate),
       new LngLatBounds(),
     );
+    const trailhead = trail.trailhead;
+    if (
+      Number.isFinite(trailhead?.latitude) &&
+      Number.isFinite(trailhead?.longitude)
+    ) {
+      bounds.extend([trailhead.longitude, trailhead.latitude]);
+    }
     const boundsCoordinates = bounds.toArray();
     console.info("[TrailMate] Fitting selected trail route", {
       trailName: trail.name,
@@ -247,7 +240,7 @@ function fitToTrail(map, trailId) {
     return;
   }
 
-  const trailhead = trail.trailhead ?? trail;
+  const trailhead = trail.trailhead;
   if (
     !Number.isFinite(trailhead.latitude) ||
     !Number.isFinite(trailhead.longitude)
@@ -281,7 +274,7 @@ function getTrailsGeoJson() {
         });
       }
 
-      const trailhead = trail.trailhead ?? (trail.route ? null : trail);
+      const trailhead = trail.trailhead;
       if (
         trailhead &&
         Number.isFinite(trailhead.latitude) &&
@@ -321,7 +314,32 @@ function addTrailInteractions(mapInstance, layerId, onTrailSelectRef) {
   });
 }
 
-function createTrailheadMarkerElement(color, label, trailId, onTrailSelectRef) {
+function createTrailheadPopupElement(trail) {
+  const content = document.createElement("div");
+  content.className = "trailhead-popup";
+
+  const title = document.createElement("strong");
+  title.textContent = trail.name;
+
+  const coordinates = document.createElement("p");
+  coordinates.textContent = `Trailhead: ${trail.trailhead.latitude.toFixed(5)}, ${trail.trailhead.longitude.toFixed(5)}`;
+
+  const navigationUrl = getTrailheadNavigationUrl(trail.trailhead);
+  const navigationLink = document.createElement("a");
+  navigationLink.className = "trailhead-popup-navigation";
+  navigationLink.href = navigationUrl;
+  navigationLink.textContent = "Navigate to Trailhead";
+
+  content.append(title, coordinates, navigationLink);
+  return content;
+}
+
+function createTrailheadMarkerElement(
+  label,
+  trailId,
+  onTrailSelectRef,
+  onTrailheadMarkerClick,
+) {
   const element = document.createElement("div");
   element.style.width = "50px";
   element.style.height = "60px";
@@ -337,7 +355,7 @@ function createTrailheadMarkerElement(color, label, trailId, onTrailSelectRef) {
 
   const pin = document.createElementNS(SVG_NAMESPACE, "path");
   pin.setAttribute("d", TRAILHEAD_PIN_PATH);
-  pin.setAttribute("fill", color);
+  pin.setAttribute("fill", "#173d31");
   pin.setAttribute("stroke", "#ffffff");
   pin.setAttribute("stroke-width", "6");
 
@@ -345,7 +363,7 @@ function createTrailheadMarkerElement(color, label, trailId, onTrailSelectRef) {
   center.setAttribute("cx", "50");
   center.setAttribute("cy", "47");
   center.setAttribute("r", "17");
-  center.setAttribute("fill", "#ffffff");
+  center.setAttribute("fill", "#d7ed75");
 
   svg.append(pin, center);
   element.append(svg);
@@ -353,6 +371,7 @@ function createTrailheadMarkerElement(color, label, trailId, onTrailSelectRef) {
   const selectTrail = (event) => {
     event.stopPropagation();
     onTrailSelectRef.current(trailId);
+    onTrailheadMarkerClick(trailId);
   };
   element.addEventListener("click", selectTrail);
   element.addEventListener("keydown", (event) => {
@@ -392,6 +411,7 @@ function Map({
   const carLocationMarker = useRef(null);
   const wasRecordingRide = useRef(false);
   const trailheadMarkers = useRef([]);
+  const trailheadPopup = useRef(null);
   const ridePointsRef = useRef(ridePoints);
   const locations = useRef({
     coordinates,
@@ -553,16 +573,34 @@ function Map({
       trailFeatures.features.forEach((feature) => {
         if (feature.geometry.type !== "Point") return;
 
-        const { id, difficulty, label } = feature.properties;
+        const { id, label } = feature.properties;
         if (typeof id !== "string") return;
 
+        const openTrailheadPopup = (trailId) => {
+          const trail = trails.find((candidate) => candidate.id === trailId);
+          if (!trail?.trailhead) return;
+          const navigationUrl = getTrailheadNavigationUrl(trail.trailhead);
+          if (!navigationUrl) return;
+
+          trailheadPopup.current?.remove();
+          trailheadPopup.current = new Popup({
+            closeButton: true,
+            closeOnClick: true,
+            offset: 18,
+            maxWidth: "260px",
+          })
+            .setLngLat(feature.geometry.coordinates)
+            .setDOMContent(createTrailheadPopupElement(trail))
+            .addTo(mapInstance);
+        };
         const element = createTrailheadMarkerElement(
-          getTrailheadColor(difficulty),
           label,
           id,
           onTrailSelectRef,
+          openTrailheadPopup,
         );
-        element.style.display = selectedTrailIdRef.current ? "" : "none";
+        element.style.display =
+          id === selectedTrailIdRef.current ? "" : "none";
         setTrailheadMarkerSize(
           element,
           id === selectedTrailIdRef.current,
@@ -645,6 +683,8 @@ function Map({
     map.current = mapInstance;
 
     return () => {
+      trailheadPopup.current?.remove();
+      trailheadPopup.current = null;
       currentLocationMarker.current?.remove();
       currentLocationMarker.current = null;
       currentLocationArrow.current = null;
@@ -715,7 +755,7 @@ function Map({
       );
     }
     trailheadMarkers.current.forEach(([trailId, { element }]) => {
-      element.style.display = selectedTrailId ? "" : "none";
+      element.style.display = trailId === selectedTrailId ? "" : "none";
       setTrailheadMarkerSize(element, trailId === selectedTrailId);
     });
     if (mapInstance.getLayer(MTB_TRAIL_LABELS_LAYER_ID)) {

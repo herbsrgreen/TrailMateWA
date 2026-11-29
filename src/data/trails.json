@@ -22,10 +22,12 @@
     "difficulty": "Advanced",
     "distance": 3.6,
     "description": "A compact, technical ride at Goat Farm, with steep lines, rocky features and fast descents.",
-    "latitude": -31.9102,
-    "longitude": 116.0358,
     "photo": null,
-    "route": null
+    "route": null,
+    "trailhead": {
+      "latitude": -31.9102,
+      "longitude": 116.0358
+    }
   },
   {
     "id": "kalamunda-mountain-bike-circuit",
@@ -34,10 +36,12 @@
     "difficulty": "Advanced",
     "distance": 22,
     "description": "A longer cross-country circuit through jarrah forest, linking climbs, flowing singletrack and technical descents.",
-    "latitude": -31.9778,
-    "longitude": 116.058,
     "photo": null,
-    "route": null
+    "route": null,
+    "trailhead": {
+      "latitude": -31.9778,
+      "longitude": 116.058
+    }
   },
   {
     "id": "bam-bam",
@@ -388,9 +392,11 @@
     "difficulty": "Intermediate",
     "distance": 8,
     "description": "An example forest loop near Jarrahdale, combining rolling jarrah-country climbs with flowing singletrack descents.",
-    "latitude": -32.338,
-    "longitude": 116.061,
-    "photo": null
+    "photo": null,
+    "trailhead": {
+      "latitude": -32.338,
+      "longitude": 116.061
+    }
   },
   {
     "id": "wambenger-collie-mtb-loop",
@@ -399,9 +405,11 @@
     "difficulty": "Advanced",
     "distance": 12,
     "description": "An example ride in Collie's Wambenger trail area, with forest singletrack, technical features and punchy climbs.",
-    "latitude": -33.359,
-    "longitude": 115.989,
-    "photo": null
+    "photo": null,
+    "trailhead": {
+      "latitude": -33.359,
+      "longitude": 115.989
+    }
   },
   {
     "id": "bindoon-forest-mtb-loop",
@@ -410,9 +418,11 @@
     "difficulty": "Intermediate",
     "distance": 15,
     "description": "An example Chittering Valley ride over rolling bushland terrain, with gravel connectors and flowing off-road sections.",
-    "latitude": -31.388,
-    "longitude": 116.096,
-    "photo": null
+    "photo": null,
+    "trailhead": {
+      "latitude": -31.388,
+      "longitude": 116.096
+    }
   },
   {
     "id": "allpines",
