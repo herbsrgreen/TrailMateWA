@@ -9,6 +9,44 @@
   height: 100%;
 }
 
+.map-layer-control {
+  position: absolute;
+  top: 164px;
+  left: 16px;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid rgb(29 41 35 / 8%);
+  border-radius: 14px;
+  background: #fffefa;
+  box-shadow: 0 6px 20px rgb(20 37 29 / 16%);
+}
+
+.map-layer-button {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #48534c;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.map-layer-button.is-active {
+  background: #173d31;
+  color: #ffffff;
+}
+
+.map-layer-button:focus-visible {
+  outline: 3px solid #8a9e3f;
+  outline-offset: 2px;
+}
+
 .user-location-marker {
   z-index: 20;
 }

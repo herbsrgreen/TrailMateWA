@@ -35,8 +35,53 @@ const TRAIL_DIRECTION_COLORS = {
   difficult: "#111111",
   unrated: "#808080",
 };
+const MAP_LAYER_STORAGE_KEY = "trailmate-map-layer";
+const MAP_LAYERS = [
+  { id: "street", label: "Street Map" },
+  { id: "satellite", label: "Satellite" },
+  { id: "hybrid", label: "Hybrid" },
+];
+const STREET_MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
+const ESRI_IMAGERY_TILES =
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+const ESRI_LABEL_TILES =
+  "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}";
 
 setWorkerUrl(mapLibreWorkerUrl);
+
+function getInitialMapLayer() {
+  const savedLayer = window.sessionStorage.getItem(MAP_LAYER_STORAGE_KEY);
+  return MAP_LAYERS.some(({ id }) => id === savedLayer) ? savedLayer : "street";
+}
+
+function getMapStyle(layer) {
+  if (layer === "street") return STREET_MAP_STYLE;
+
+  const sources = {
+    imagery: {
+      type: "raster",
+      tiles: [ESRI_IMAGERY_TILES],
+      tileSize: 256,
+      attribution:
+        "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community",
+    },
+  };
+  const layers = [
+    { id: "imagery", type: "raster", source: "imagery" },
+  ];
+
+  if (layer === "hybrid") {
+    sources.labels = {
+      type: "raster",
+      tiles: [ESRI_LABEL_TILES],
+      tileSize: 256,
+      attribution: "Labels © Esri",
+    };
+    layers.push({ id: "labels", type: "raster", source: "labels" });
+  }
+
+  return { version: 8, sources, layers };
+}
 
 function getDifficultyColorExpression() {
   return [
@@ -300,18 +345,27 @@ function getTrailsGeoJson() {
 }
 
 function addTrailInteractions(mapInstance, layerId, onTrailSelectRef) {
-  mapInstance.on("click", layerId, (event) => {
+  const handleClick = (event) => {
     const trailId = event.features?.[0]?.properties?.id;
     if (typeof trailId === "string") {
       onTrailSelectRef.current(trailId);
     }
-  });
-  mapInstance.on("mouseenter", layerId, () => {
+  };
+  const handleMouseEnter = () => {
     mapInstance.getCanvas().style.cursor = "pointer";
-  });
-  mapInstance.on("mouseleave", layerId, () => {
+  };
+  const handleMouseLeave = () => {
     mapInstance.getCanvas().style.cursor = "";
-  });
+  };
+  mapInstance.on("click", layerId, handleClick);
+  mapInstance.on("mouseenter", layerId, handleMouseEnter);
+  mapInstance.on("mouseleave", layerId, handleMouseLeave);
+
+  return () => {
+    mapInstance.off("click", layerId, handleClick);
+    mapInstance.off("mouseenter", layerId, handleMouseEnter);
+    mapInstance.off("mouseleave", layerId, handleMouseLeave);
+  };
 }
 
 function createTrailheadPopupElement(trail) {
@@ -412,6 +466,7 @@ function Map({
   const wasRecordingRide = useRef(false);
   const trailheadMarkers = useRef([]);
   const trailheadPopup = useRef(null);
+  const removeTrailInteractions = useRef(null);
   const ridePointsRef = useRef(ridePoints);
   const locations = useRef({
     coordinates,
@@ -420,7 +475,21 @@ function Map({
   });
   const onTrailSelectRef = useRef(onTrailSelect);
   const selectedTrailIdRef = useRef(selectedTrailId);
+  const [mapLayer, setMapLayer] = useState(getInitialMapLayer);
+  const mapLayerRef = useRef(mapLayer);
   const [mapError, setMapError] = useState("");
+
+  useEffect(() => {
+    mapLayerRef.current = mapLayer;
+    window.sessionStorage.setItem(MAP_LAYER_STORAGE_KEY, mapLayer);
+  }, [mapLayer]);
+
+  useEffect(() => {
+    const mapInstance = map.current;
+    if (mapInstance) {
+      mapInstance.setStyle(getMapStyle(mapLayer), { diff: false });
+    }
+  }, [mapLayer]);
 
   useEffect(() => {
     onTrailSelectRef.current = onTrailSelect;
@@ -439,7 +508,7 @@ function Map({
 
     const mapInstance = new MapLibreMap({
       container: mapContainer.current,
-      style: "https://tiles.openfreemap.org/styles/liberty",
+      style: getMapStyle(mapLayerRef.current),
       center: WESTERN_AUSTRALIA_CENTER,
       zoom: 11,
     });
@@ -448,7 +517,8 @@ function Map({
     mapInstance.on("error", (event) => {
       if (event.error) setMapError(event.error.message);
     });
-    mapInstance.on("load", () => {
+    let didInitialStyleLoad = false;
+    mapInstance.on("style.load", () => {
       let trailFeatures;
       try {
         trailFeatures = getTrailsGeoJson();
@@ -636,12 +706,20 @@ function Map({
           "text-halo-blur": 0.5,
         },
       });
-      addTrailInteractions(mapInstance, MTB_TRAILS_LAYER_ID, onTrailSelectRef);
-      addTrailInteractions(
-        mapInstance,
-        MTB_TRAIL_LABELS_LAYER_ID,
-        onTrailSelectRef,
-      );
+      removeTrailInteractions.current?.();
+      const removeTrailLayerInteractions = [
+        addTrailInteractions(mapInstance, MTB_TRAILS_LAYER_ID, onTrailSelectRef),
+        addTrailInteractions(
+          mapInstance,
+          MTB_TRAIL_LABELS_LAYER_ID,
+          onTrailSelectRef,
+        ),
+      ];
+      removeTrailInteractions.current = () => {
+        removeTrailLayerInteractions.forEach((removeInteraction) =>
+          removeInteraction(),
+        );
+      };
       mapInstance.addSource(CAR_DISTANCE_SOURCE_ID, {
         type: "geojson",
         data: {
@@ -667,22 +745,28 @@ function Map({
         locations.current.coordinates,
         locations.current.savedCarLocation,
       );
-      if (selectedTrailIdRef.current) {
-        fitToTrail(mapInstance, selectedTrailIdRef.current);
-      } else if (
-        locations.current.isRecordingRide &&
-        locations.current.coordinates
-      ) {
-        const { latitude, longitude } = locations.current.coordinates;
-        mapInstance.jumpTo({ center: [longitude, latitude], zoom: 17 });
-      } else if (locations.current.coordinates) {
-        const { latitude, longitude } = locations.current.coordinates;
-        mapInstance.flyTo({ center: [longitude, latitude], zoom: 14 });
+
+      if (!didInitialStyleLoad) {
+        didInitialStyleLoad = true;
+        if (selectedTrailIdRef.current) {
+          fitToTrail(mapInstance, selectedTrailIdRef.current);
+        } else if (
+          locations.current.isRecordingRide &&
+          locations.current.coordinates
+        ) {
+          const { latitude, longitude } = locations.current.coordinates;
+          mapInstance.jumpTo({ center: [longitude, latitude], zoom: 17 });
+        } else if (locations.current.coordinates) {
+          const { latitude, longitude } = locations.current.coordinates;
+          mapInstance.flyTo({ center: [longitude, latitude], zoom: 14 });
+        }
       }
     });
     map.current = mapInstance;
 
     return () => {
+      removeTrailInteractions.current?.();
+      removeTrailInteractions.current = null;
       trailheadPopup.current?.remove();
       trailheadPopup.current = null;
       currentLocationMarker.current?.remove();
@@ -886,6 +970,19 @@ function Map({
         ref={mapContainer}
         aria-label="Map of mountain bike trails in Western Australia"
       />
+      <div className="map-layer-control" role="group" aria-label="Map layer">
+        {MAP_LAYERS.map(({ id, label }) => (
+          <button
+            key={id}
+            className={`map-layer-button${mapLayer === id ? " is-active" : ""}`}
+            type="button"
+            aria-pressed={mapLayer === id}
+            onClick={() => setMapLayer(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       {mapError && (
         <p className="map-error" role="alert">
           Map error: {mapError}
