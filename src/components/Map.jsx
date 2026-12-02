@@ -54,6 +54,22 @@ function getInitialMapLayer() {
   return MAP_LAYERS.some(({ id }) => id === savedLayer) ? savedLayer : "street";
 }
 
+function getLocationHeading(deviceHeading, compassHeading) {
+  return Number.isFinite(deviceHeading) ? deviceHeading : compassHeading;
+}
+
+function getRideCameraOptions(mapInstance, position, heading, duration) {
+  return {
+    center: position,
+    zoom: 17,
+    bearing: Number.isFinite(heading) ? heading : mapInstance.getBearing(),
+    pitch: 60,
+    offset: [0, Math.round(mapInstance.getContainer().clientHeight * 0.17)],
+    duration,
+    essential: true,
+  };
+}
+
 function getMapStyle(layer) {
   if (layer === "street") return STREET_MAP_STYLE;
 
@@ -472,11 +488,14 @@ function Map({
     coordinates,
     savedCarLocation,
     isRecordingRide,
+    deviceHeading,
+    compassHeading,
   });
   const onTrailSelectRef = useRef(onTrailSelect);
   const selectedTrailIdRef = useRef(selectedTrailId);
   const [mapLayer, setMapLayer] = useState(getInitialMapLayer);
   const mapLayerRef = useRef(mapLayer);
+  const [isLayerPickerOpen, setIsLayerPickerOpen] = useState(false);
   const [mapError, setMapError] = useState("");
 
   useEffect(() => {
@@ -516,6 +535,19 @@ function Map({
     mapInstance.addControl(new NavigationControl(), "top-right");
     mapInstance.on("error", (event) => {
       if (event.error) setMapError(event.error.message);
+    });
+    mapInstance.on("rotate", () => {
+      const heading = getLocationHeading(
+        locations.current.deviceHeading,
+        locations.current.compassHeading,
+      );
+      const arrow = currentLocationArrow.current?.arrow;
+      if (arrow && Number.isFinite(heading)) {
+        const rotation =
+          heading -
+          (locations.current.isRecordingRide ? mapInstance.getBearing() : 0);
+        arrow.style.transform = `rotate(${rotation}deg)`;
+      }
     });
     let didInitialStyleLoad = false;
     mapInstance.on("style.load", () => {
@@ -748,14 +780,25 @@ function Map({
 
       if (!didInitialStyleLoad) {
         didInitialStyleLoad = true;
-        if (selectedTrailIdRef.current) {
-          fitToTrail(mapInstance, selectedTrailIdRef.current);
-        } else if (
+        if (
           locations.current.isRecordingRide &&
           locations.current.coordinates
         ) {
           const { latitude, longitude } = locations.current.coordinates;
-          mapInstance.jumpTo({ center: [longitude, latitude], zoom: 17 });
+          mapInstance.jumpTo(
+            getRideCameraOptions(
+              mapInstance,
+              [longitude, latitude],
+              getLocationHeading(
+                locations.current.deviceHeading,
+                locations.current.compassHeading,
+              ),
+              0,
+            ),
+          );
+          wasRecordingRide.current = true;
+        } else if (selectedTrailIdRef.current) {
+          fitToTrail(mapInstance, selectedTrailIdRef.current);
         } else if (locations.current.coordinates) {
           const { latitude, longitude } = locations.current.coordinates;
           mapInstance.flyTo({ center: [longitude, latitude], zoom: 14 });
@@ -857,23 +900,41 @@ function Map({
   useEffect(() => {
     const mapInstance = map.current;
     if (!mapInstance) return;
+    locations.current = {
+      coordinates,
+      savedCarLocation,
+      isRecordingRide,
+      deviceHeading,
+      compassHeading,
+    };
 
     if (coordinates) {
       const currentPosition = [coordinates.longitude, coordinates.latitude];
       if (isRecordingRide) {
-        if (!selectedTrailId) {
-          mapInstance.setCenter(currentPosition);
-          if (!wasRecordingRide.current) {
-            mapInstance.setZoom(17);
-          }
-        }
+        mapInstance.easeTo(
+          getRideCameraOptions(
+            mapInstance,
+            currentPosition,
+            getLocationHeading(deviceHeading, compassHeading),
+            wasRecordingRide.current ? 500 : 0,
+          ),
+        );
         wasRecordingRide.current = true;
-      } else {
+      } else if (wasRecordingRide.current) {
+        mapInstance.easeTo({
+          center: currentPosition,
+          zoom: selectedTrailId ? mapInstance.getZoom() : 14,
+          bearing: 0,
+          pitch: 0,
+          offset: [0, 0],
+          duration: 500,
+          essential: true,
+        });
         wasRecordingRide.current = false;
-      }
-
-      if (!isRecordingRide && !selectedTrailId) {
-        mapInstance.flyTo({ center: currentPosition, zoom: 14 });
+      } else {
+        if (!selectedTrailId) {
+          mapInstance.flyTo({ center: currentPosition, zoom: 14 });
+        }
       }
 
       if (currentLocationMarker.current) {
@@ -890,9 +951,7 @@ function Map({
       }
 
       if (currentLocationArrow.current) {
-        const heading = Number.isFinite(deviceHeading)
-          ? deviceHeading
-          : compassHeading;
+        const heading = getLocationHeading(deviceHeading, compassHeading);
         const { arrow, dot, element } = currentLocationArrow.current;
         const hasHeading = Number.isFinite(heading);
         console.info("[TrailMate] Applying location marker heading", {
@@ -906,7 +965,9 @@ function Map({
         arrow.style.display = hasHeading ? "block" : "none";
         dot.style.display = hasHeading ? "none" : "block";
         if (hasHeading) {
-          arrow.style.transform = `rotate(${heading}deg)`;
+          const rotation =
+            heading - (isRecordingRide ? mapInstance.getBearing() : 0);
+          arrow.style.transform = `rotate(${rotation}deg)`;
           element.setAttribute(
             "aria-label",
             "Current GPS location and direction",
@@ -957,7 +1018,6 @@ function Map({
   ]);
 
   useEffect(() => {
-    locations.current = { coordinates, savedCarLocation, isRecordingRide };
     if (map.current) {
       updateConnectionLine(map.current, coordinates, savedCarLocation);
     }
@@ -970,18 +1030,40 @@ function Map({
         ref={mapContainer}
         aria-label="Map of mountain bike trails in Western Australia"
       />
-      <div className="map-layer-control" role="group" aria-label="Map layer">
-        {MAP_LAYERS.map(({ id, label }) => (
-          <button
-            key={id}
-            className={`map-layer-button${mapLayer === id ? " is-active" : ""}`}
-            type="button"
-            aria-pressed={mapLayer === id}
-            onClick={() => setMapLayer(id)}
+      <div className="map-layer-picker">
+        {isLayerPickerOpen && (
+          <div
+            id="map-layer-options"
+            className="map-layer-options"
+            role="group"
+            aria-label="Map layer"
           >
-            {label}
-          </button>
-        ))}
+            {MAP_LAYERS.map(({ id, label }) => (
+              <button
+                key={id}
+                className={`map-layer-option${mapLayer === id ? " is-active" : ""}`}
+                type="button"
+                aria-pressed={mapLayer === id}
+                onClick={() => {
+                  setMapLayer(id);
+                  setIsLayerPickerOpen(false);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+        <button
+          className="map-layer-toggle"
+          type="button"
+          aria-expanded={isLayerPickerOpen}
+          aria-controls="map-layer-options"
+          onClick={() => setIsLayerPickerOpen((isOpen) => !isOpen)}
+        >
+          <span aria-hidden="true">▱</span>
+          Layers
+        </button>
       </div>
       {mapError && (
         <p className="map-error" role="alert">

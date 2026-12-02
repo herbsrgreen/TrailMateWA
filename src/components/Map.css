@@ -9,22 +9,51 @@
   height: 100%;
 }
 
-.map-layer-control {
+.map-layer-picker {
   position: absolute;
-  top: 164px;
+  bottom: calc(92px + env(safe-area-inset-bottom));
   left: 16px;
   z-index: 2;
-  display: flex;
+}
+
+.map-layer-toggle {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 15px;
+  border: 1px solid rgb(29 41 35 / 8%);
+  border-radius: 99px;
+  background: #fffefa;
+  box-shadow: 0 6px 20px rgb(20 37 29 / 18%);
+  color: #173d31;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.map-layer-toggle > span {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.map-layer-options {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  display: grid;
+  min-width: 154px;
   gap: 2px;
-  padding: 4px;
+  padding: 5px;
   border: 1px solid rgb(29 41 35 / 8%);
   border-radius: 14px;
   background: #fffefa;
-  box-shadow: 0 6px 20px rgb(20 37 29 / 16%);
+  box-shadow: 0 6px 20px rgb(20 37 29 / 18%);
 }
 
-.map-layer-button {
-  min-height: 36px;
+.map-layer-option {
+  min-height: 38px;
   padding: 0 10px;
   border: 0;
   border-radius: 10px;
@@ -33,16 +62,17 @@
   font: inherit;
   font-size: 12px;
   font-weight: 700;
-  white-space: nowrap;
+  text-align: left;
   cursor: pointer;
 }
 
-.map-layer-button.is-active {
+.map-layer-option.is-active {
   background: #173d31;
   color: #ffffff;
 }
 
-.map-layer-button:focus-visible {
+.map-layer-toggle:focus-visible,
+.map-layer-option:focus-visible {
   outline: 3px solid #8a9e3f;
   outline-offset: 2px;
 }

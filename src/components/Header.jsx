@@ -4,7 +4,7 @@ function Header({ location }) {
       <div className="brand-lockup">
         <img
           className="brand-logo"
-          src="/assets/trailmatewa-logo.png"
+          src={`${import.meta.env.BASE_URL}assets/trailmatewa-logo.png`}
           alt="TrailMate WA"
         />
       </div>
