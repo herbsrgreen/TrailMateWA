@@ -4,6 +4,10 @@ import CarLocationPanel from "./components/CarLocationPanel";
 import Header from "./components/Header";
 import RideRecorder from "./components/RideRecorder";
 import trails from "./data/trails.json";
+import {
+  getCurrentTrailDirection,
+  getTrailDirectionSymbol,
+} from "./utils/trailDirections";
 import { getTrailheadNavigationUrl } from "./utils/trailheadNavigation";
 
 const TrailMap = lazy(() => import("./components/Map"));
@@ -150,6 +154,7 @@ function App() {
   const [headingError, setHeadingError] = useState("");
   const [isLocating, setIsLocating] = useState(false);
   const [currentPage, setCurrentPage] = useState("map");
+  const [currentDate, setCurrentDate] = useState(() => new Date());
   const [selectedTrailId, setSelectedTrailId] = useState(null);
   const [selectedTrailLocation, setSelectedTrailLocation] = useState(null);
   const [isTrailCardExpanded, setIsTrailCardExpanded] = useState(false);
@@ -176,6 +181,9 @@ function App() {
       ? getDistanceInMeters(savedCarLocation, coordinates)
       : null;
   const selectedTrail = trails.find((trail) => trail.id === selectedTrailId);
+  const selectedTrailDirection = selectedTrail
+    ? getCurrentTrailDirection(selectedTrail, currentDate)
+    : null;
   const selectedLocationTrails = selectedTrailLocation
     ? (trailsByLocation.get(selectedTrailLocation) ?? [])
     : [];
@@ -187,6 +195,21 @@ function App() {
   const trailhead = selectedTrail?.trailhead;
   const trailheadNavigationUrl = getTrailheadNavigationUrl(trailhead);
   const hasTrailheadCoordinates = trailheadNavigationUrl !== null;
+
+  useEffect(() => {
+    const now = new Date();
+    const nextMidnight = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + 1,
+    );
+    const timeoutId = window.setTimeout(
+      () => setCurrentDate(new Date()),
+      nextMidnight.getTime() - now.getTime(),
+    );
+
+    return () => window.clearTimeout(timeoutId);
+  }, [currentDate]);
 
   const selectTrail = (trailId) => {
     setSelectedTrailId(trailId);
@@ -508,6 +531,7 @@ function App() {
           savedCarLocation={savedCarLocation}
           isRecordingRide={isRecordingRide}
           selectedTrailId={selectedTrailId}
+          currentDate={currentDate}
           onTrailSelect={selectTrail}
           ridePoints={ridePoints}
           deviceHeading={deviceHeading}
@@ -646,6 +670,19 @@ function App() {
               <span className="trail-stat-label">DISTANCE</span>
               <span className="trail-stat-value">{selectedTrailLength}</span>
             </div>
+            {selectedTrailDirection && (
+              <div>
+                <span className="trail-stat-label">TODAY&apos;S DIRECTION</span>
+                <span className="trail-stat-value">
+                  <span aria-hidden="true">
+                    {getTrailDirectionSymbol(selectedTrailDirection)}
+                  </span>
+                  {selectedTrailDirection === "anti-clockwise"
+                    ? "Anti-clockwise"
+                    : "Clockwise"}
+                </span>
+              </div>
+            )}
           </div>
           {isTrailCardExpanded && (
             <p

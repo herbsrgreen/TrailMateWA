@@ -9,6 +9,12 @@
     "photo": "/assets/trails/chapman-river.jpg",
     "featured": true,
     "route": "chapman-river-loop",
+    "directionRule": {
+      "type": "day-of-month-parity",
+      "routeDirection": "clockwise",
+      "evenDirection": "clockwise",
+      "oddDirection": "anti-clockwise"
+    },
     "trailhead": {
       "latitude": -28.731,
       "longitude": 114.629,

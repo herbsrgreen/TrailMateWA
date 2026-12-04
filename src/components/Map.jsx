@@ -11,6 +11,10 @@ import mapLibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import trails from "../data/trails.json";
 import { getTrailRouteGeometry } from "../data/trailRoutes";
+import {
+  getCurrentTrailDirection,
+  getTrailDirectionRotation,
+} from "../utils/trailDirections";
 import { getTrailheadNavigationUrl } from "../utils/trailheadNavigation";
 import "./Map.css";
 
@@ -317,18 +321,20 @@ function fitToTrail(map, trailId) {
   });
 }
 
-function getTrailsGeoJson() {
+function getTrailsGeoJson(date) {
   return {
     type: "FeatureCollection",
     features: trails.flatMap((trail) => {
       const features = [];
       if (trail.route) {
+        const direction = getCurrentTrailDirection(trail, date);
         features.push({
           type: "Feature",
           properties: {
             id: trail.id,
             difficulty: trail.difficulty,
             directionality: trail.directionality ?? "one-way",
+            directionRotation: getTrailDirectionRotation(trail, direction),
             label: "",
           },
           geometry: getTrailRouteGeometry(trail.route),
@@ -469,6 +475,7 @@ function Map({
   savedCarLocation,
   isRecordingRide,
   selectedTrailId,
+  currentDate,
   onTrailSelect,
   ridePoints,
   deviceHeading,
@@ -493,6 +500,7 @@ function Map({
   });
   const onTrailSelectRef = useRef(onTrailSelect);
   const selectedTrailIdRef = useRef(selectedTrailId);
+  const currentDateRef = useRef(currentDate);
   const [mapLayer, setMapLayer] = useState(getInitialMapLayer);
   const mapLayerRef = useRef(mapLayer);
   const [isLayerPickerOpen, setIsLayerPickerOpen] = useState(false);
@@ -513,6 +521,14 @@ function Map({
   useEffect(() => {
     onTrailSelectRef.current = onTrailSelect;
   }, [onTrailSelect]);
+
+  useEffect(() => {
+    currentDateRef.current = currentDate;
+    const source = map.current?.getSource(MTB_TRAILS_SOURCE_ID);
+    if (source && typeof source.setData === "function") {
+      source.setData(getTrailsGeoJson(currentDate));
+    }
+  }, [currentDate]);
 
   useEffect(() => {
     ridePointsRef.current = ridePoints;
@@ -553,7 +569,7 @@ function Map({
     mapInstance.on("style.load", () => {
       let trailFeatures;
       try {
-        trailFeatures = getTrailsGeoJson();
+        trailFeatures = getTrailsGeoJson(currentDateRef.current);
       } catch (error) {
         setMapError(`Unable to load trail routes: ${error.message}`);
         return;
@@ -621,6 +637,7 @@ function Map({
           0.9,
         ],
         "icon-rotation-alignment": "map",
+        "icon-rotate": ["get", "directionRotation"],
         "icon-keep-upright": false,
         "icon-allow-overlap": true,
         "icon-ignore-placement": true,
@@ -648,7 +665,7 @@ function Map({
         ],
         layout: {
           ...directionLayout,
-          "icon-rotate": 180,
+          "icon-rotate": ["+", ["get", "directionRotation"], 180],
         },
         paint: {
           "icon-translate": [0, -3],
