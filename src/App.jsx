@@ -539,7 +539,7 @@ function App() {
         />
       </Suspense>
 
-      <Header location={selectedTrail?.location ?? "Perth Hills"} />
+      <Header />
 
       <div className="map-actions">
         <button

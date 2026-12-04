@@ -109,28 +109,137 @@
   object-fit: contain;
 }
 
-.map-region {
+.trail-alerts-control {
+  position: relative;
+  pointer-events: auto;
+}
+
+.trail-alerts-button {
   display: inline-flex;
-  align-items: center;
-  gap: 7px;
   min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   padding: 0 12px;
   border: 1px solid rgb(255 255 255 / 75%);
   border-radius: 99px;
   background: rgb(255 254 250 / 94%);
   box-shadow: 0 5px 22px rgb(20 37 29 / 12%);
   color: #48534c;
+  font: inherit;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 750;
   backdrop-filter: blur(14px);
+  cursor: pointer;
 }
 
-.map-region > span {
-  width: 7px;
-  height: 7px;
+.trail-alerts-button > span {
+  color: #ad6328;
+  font-size: 14px;
+}
+
+.trail-alerts-button.is-active {
+  background: #fff;
+}
+
+.trail-alerts-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  display: grid;
+  width: min(300px, calc(100vw - 32px));
+  max-height: min(55dvh, 360px);
+  gap: 12px;
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid rgb(255 255 255 / 92%);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 12px 35px rgb(20 37 29 / 20%);
+  color: var(--ink);
+  pointer-events: auto;
+}
+
+.trail-alerts-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.trail-alerts-panel-heading h2 {
+  margin: 0;
+  color: var(--forest-deep);
+  font-size: 14px;
+}
+
+.trail-alerts-close {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 0;
   border-radius: 50%;
-  background: #77a66a;
-  box-shadow: 0 0 0 3px #77a66a26;
+  background: #f0f2ed;
+  color: var(--ink);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.trail-alerts-empty {
+  margin: 0;
+  padding: 12px;
+  border-radius: 11px;
+  background: #f5f7f2;
+  color: #667366;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.trail-alert-list {
+  display: grid;
+  gap: 9px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.trail-alert-item {
+  display: grid;
+  gap: 5px;
+  padding: 11px;
+  border: 1px solid #edf0ea;
+  border-radius: 12px;
+  background: #f8faf6;
+}
+
+.trail-alert-type {
+  width: fit-content;
+  padding: 4px 7px;
+  border-radius: 99px;
+  background: #fff0e5;
+  color: #8d4e21;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.trail-alert-item > strong {
+  color: var(--forest-deep);
+  font-size: 12px;
+}
+
+.trail-alert-item > p,
+.trail-alert-item > time {
+  margin: 0;
+  color: #68746b;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.trail-alerts-button:focus-visible,
+.trail-alerts-close:focus-visible {
+  outline: 3px solid #8a9e3f;
+  outline-offset: 3px;
 }
 
 .map-actions {
@@ -1045,7 +1154,7 @@
     left: 4px;
   }
 
-  .map-region {
+  .trail-alerts-button {
     padding: 0 9px;
     font-size: 10px;
   }
