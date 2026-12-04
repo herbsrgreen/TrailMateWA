@@ -474,6 +474,8 @@ function Map({
   coordinates,
   savedCarLocation,
   isRecordingRide,
+  isFollowingRide,
+  onRideFollowChange,
   selectedTrailId,
   currentDate,
   onTrailSelect,
@@ -549,6 +551,25 @@ function Map({
     });
 
     mapInstance.addControl(new NavigationControl(), "top-right");
+    const pauseRideFollowing = (event) => {
+      if (
+        locations.current.isRecordingRide &&
+        (event.type === "touchstart" ||
+          event.type === "pointerdown" ||
+          event.originalEvent)
+      ) {
+        onRideFollowChange(false);
+      }
+    };
+    const mapInteractionContainer = mapInstance.getContainer();
+    mapInteractionContainer.addEventListener("pointerdown", pauseRideFollowing);
+    mapInteractionContainer.addEventListener("touchstart", pauseRideFollowing, {
+      passive: true,
+    });
+    mapInstance.on("dragstart", pauseRideFollowing);
+    mapInstance.on("zoomstart", pauseRideFollowing);
+    mapInstance.on("rotatestart", pauseRideFollowing);
+    mapInstance.on("pitchstart", pauseRideFollowing);
     mapInstance.on("error", (event) => {
       if (event.error) setMapError(event.error.message);
     });
@@ -825,6 +846,14 @@ function Map({
     map.current = mapInstance;
 
     return () => {
+      mapInteractionContainer.removeEventListener(
+        "pointerdown",
+        pauseRideFollowing,
+      );
+      mapInteractionContainer.removeEventListener(
+        "touchstart",
+        pauseRideFollowing,
+      );
       removeTrailInteractions.current?.();
       removeTrailInteractions.current = null;
       trailheadPopup.current?.remove();
@@ -839,7 +868,7 @@ function Map({
       mapInstance.remove();
       map.current = null;
     };
-  }, []);
+  }, [onRideFollowChange]);
 
   useEffect(() => {
     selectedTrailIdRef.current = selectedTrailId;
@@ -928,14 +957,16 @@ function Map({
     if (coordinates) {
       const currentPosition = [coordinates.longitude, coordinates.latitude];
       if (isRecordingRide) {
-        mapInstance.easeTo(
-          getRideCameraOptions(
-            mapInstance,
-            currentPosition,
-            getLocationHeading(deviceHeading, compassHeading),
-            wasRecordingRide.current ? 500 : 0,
-          ),
-        );
+        if (isFollowingRide) {
+          mapInstance.easeTo(
+            getRideCameraOptions(
+              mapInstance,
+              currentPosition,
+              getLocationHeading(deviceHeading, compassHeading),
+              wasRecordingRide.current ? 500 : 0,
+            ),
+          );
+        }
         wasRecordingRide.current = true;
       } else if (wasRecordingRide.current) {
         mapInstance.easeTo({
@@ -1029,6 +1060,7 @@ function Map({
     coordinates,
     compassHeading,
     deviceHeading,
+    isFollowingRide,
     isRecordingRide,
     savedCarLocation,
     selectedTrailId,
@@ -1047,6 +1079,15 @@ function Map({
         ref={mapContainer}
         aria-label="Map of mountain bike trails in Western Australia"
       />
+      {isRecordingRide && !isFollowingRide && (
+        <button
+          className="ride-recenter-button"
+          type="button"
+          onClick={() => onRideFollowChange(true)}
+        >
+          Recenter
+        </button>
+      )}
       <div className="map-layer-picker">
         {isLayerPickerOpen && (
           <div

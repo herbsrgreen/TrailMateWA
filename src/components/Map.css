@@ -16,6 +16,24 @@
   z-index: 2;
 }
 
+.ride-recenter-button {
+  position: absolute;
+  top: 340px;
+  right: 16px;
+  z-index: 3;
+  min-height: 42px;
+  padding: 0 15px;
+  border: 1px solid rgb(29 41 35 / 8%);
+  border-radius: 99px;
+  background: #fffefa;
+  box-shadow: 0 6px 20px rgb(20 37 29 / 18%);
+  color: #173d31;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
 .map-layer-toggle {
   display: inline-flex;
   min-height: 46px;
@@ -72,7 +90,8 @@
 }
 
 .map-layer-toggle:focus-visible,
-.map-layer-option:focus-visible {
+.map-layer-option:focus-visible,
+.ride-recenter-button:focus-visible {
   outline: 3px solid #8a9e3f;
   outline-offset: 2px;
 }

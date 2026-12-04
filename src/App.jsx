@@ -1,4 +1,11 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import "./App.css";
 import CarLocationPanel from "./components/CarLocationPanel";
 import Header from "./components/Header";
@@ -14,6 +21,7 @@ const TrailMap = lazy(() => import("./components/Map"));
 
 const CAR_LOCATION_STORAGE_KEY = "trailmatewa-car-location";
 const RIDE_HISTORY_STORAGE_KEY = "trailmatewa-ride-history";
+const ACTIVE_RIDE_STORAGE_KEY = "trailmatewa-active-ride";
 const MAX_SAVED_RIDES = 20;
 const MAX_RIDE_GPS_ACCURACY_METERS = 15;
 const MIN_RIDE_POINT_DISTANCE_METERS = 5;
@@ -57,6 +65,9 @@ function loadStoredData() {
     const rideHistory = JSON.parse(
       localStorage.getItem(RIDE_HISTORY_STORAGE_KEY) || "[]",
     );
+    const activeRide = JSON.parse(
+      localStorage.getItem(ACTIVE_RIDE_STORAGE_KEY) || "null",
+    );
 
     if (
       savedCarLocation !== null &&
@@ -78,15 +89,40 @@ function loadStoredData() {
       throw new Error("The saved ride history is not valid.");
     }
 
+    if (
+      activeRide !== null &&
+      (activeRide.active !== true ||
+        !Number.isFinite(activeRide.startedAt) ||
+        !Number.isFinite(activeRide.distanceMeters) ||
+        activeRide.distanceMeters < 0 ||
+        !Array.isArray(activeRide.breadcrumbs) ||
+        activeRide.breadcrumbs.some(
+          (point) =>
+            !Number.isFinite(point.latitude) ||
+            !Number.isFinite(point.longitude),
+        ) ||
+        (activeRide.carLocation !== null &&
+          (!Number.isFinite(activeRide.carLocation?.latitude) ||
+            !Number.isFinite(activeRide.carLocation?.longitude))) ||
+        (activeRide.currentLocation !== null &&
+          (!Number.isFinite(activeRide.currentLocation?.latitude) ||
+            !Number.isFinite(activeRide.currentLocation?.longitude)))
+      )
+    ) {
+      throw new Error("The saved active ride is not valid.");
+    }
+
     return {
       savedCarLocation,
       rideHistory: rideHistory.slice(0, MAX_SAVED_RIDES),
+      activeRide,
       error: "",
     };
   } catch (error) {
     return {
       savedCarLocation: null,
       rideHistory: [],
+      activeRide: null,
       error: `Unable to load saved data: ${error.message}`,
     };
   }
@@ -138,6 +174,15 @@ function getDifficultyLabel(difficulty) {
   return difficulty === "Difficult" ? "Advanced" : difficulty;
 }
 
+function persistStoredData(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return "";
+  } catch (error) {
+    return `Unable to save data in this browser: ${error.message}`;
+  }
+}
+
 function App() {
   const [initialStoredData] = useState(loadStoredData);
   const [coordinates, setCoordinates] = useState(null);
@@ -160,6 +205,7 @@ function App() {
   const [isTrailCardExpanded, setIsTrailCardExpanded] = useState(false);
   const [showCarActions, setShowCarActions] = useState(false);
   const [isRecordingRide, setIsRecordingRide] = useState(false);
+  const [isFollowingRide, setIsFollowingRide] = useState(true);
   const [rideStartedAt, setRideStartedAt] = useState(null);
   const [rideDurationSeconds, setRideDurationSeconds] = useState(
     initialStoredData.rideHistory[0]?.durationSeconds ?? 0,
@@ -171,7 +217,9 @@ function App() {
     initialStoredData.rideHistory.length > 0,
   );
   const [ridePoints, setRidePoints] = useState([]);
+  const [wakeLockError, setWakeLockError] = useState("");
   const watchId = useRef(null);
+  const wakeLock = useRef(null);
   const previousRideCoordinates = useRef(null);
   const ridePointCount = useRef(0);
   const rideStartedAtRef = useRef(null);
@@ -217,17 +265,6 @@ function App() {
     setIsTrailCardExpanded(false);
   };
 
-  const persistStoredData = (key, value) => {
-    if (initialStoredData.error) return initialStoredData.error;
-
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-      return "";
-    } catch (error) {
-      return `Unable to save data in this browser: ${error.message}`;
-    }
-  };
-
   useEffect(() => {
     if (rideStartedAt === null) return undefined;
 
@@ -239,6 +276,54 @@ function App() {
     const intervalId = setInterval(updateRideDuration, 1000);
     return () => clearInterval(intervalId);
   }, [rideStartedAt]);
+
+  useEffect(() => {
+    if (!isRecordingRide || !navigator.wakeLock?.request) return undefined;
+
+    let isCancelled = false;
+    let isRequestPending = false;
+    const requestWakeLock = async () => {
+      if (isRequestPending || wakeLock.current) return;
+      isRequestPending = true;
+      try {
+        const sentinel = await navigator.wakeLock.request("screen");
+        if (isCancelled) {
+          await sentinel.release();
+          return;
+        }
+        wakeLock.current = sentinel;
+        sentinel.addEventListener("release", () => {
+          if (wakeLock.current === sentinel) wakeLock.current = null;
+        });
+        setWakeLockError("");
+      } catch (error) {
+        if (!isCancelled) {
+          setWakeLockError(`Unable to keep the screen awake: ${error.message}`);
+        }
+      } finally {
+        isRequestPending = false;
+      }
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible" && !wakeLock.current) {
+        requestWakeLock();
+      }
+    };
+
+    requestWakeLock();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      isCancelled = true;
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      if (wakeLock.current) {
+        const sentinel = wakeLock.current;
+        wakeLock.current = null;
+        sentinel.release().catch((error) => {
+          console.error("[TrailMate] Unable to release screen wake lock", error);
+        });
+      }
+    };
+  }, [isRecordingRide]);
 
   useEffect(() => {
     if (!navigator.geolocation) return undefined;
@@ -294,7 +379,7 @@ function App() {
     };
   }, [isDeviceHeadingEnabled]);
 
-  const enableDeviceHeading = () => {
+  const enableDeviceHeading = useCallback(() => {
     const orientationApi = window.DeviceOrientationEvent;
     if (!orientationApi) return;
 
@@ -322,9 +407,14 @@ function App() {
           }`,
         );
       });
-  };
+  }, []);
 
-  const stopRide = () => {
+  const enableDeviceHeadingRef = useRef(enableDeviceHeading);
+  useEffect(() => {
+    enableDeviceHeadingRef.current = enableDeviceHeading;
+  }, [enableDeviceHeading]);
+
+  const stopRide = useCallback(() => {
     if (rideStartedAtRef.current !== null) {
       const durationSeconds = Math.floor(
         (Date.now() - rideStartedAtRef.current) / 1000,
@@ -355,26 +445,53 @@ function App() {
     setRideStartedAt(null);
     setIsRecordingRide(false);
     setCurrentPage("ride");
-  };
+    try {
+      localStorage.removeItem(ACTIVE_RIDE_STORAGE_KEY);
+    } catch (error) {
+      setStorageError(`Unable to clear the saved ride: ${error.message}`);
+    }
+  }, [rideHistory]);
 
-  const startRide = () => {
+  const stopRideRef = useRef(stopRide);
+  useEffect(() => {
+    stopRideRef.current = stopRide;
+  }, [stopRide]);
+
+  const startRide = useCallback((rideToResume = null) => {
     if (!navigator.geolocation) {
       setLocationError("Geolocation is not supported by this browser.");
       return;
     }
 
-    enableDeviceHeading();
+    const isResumingRide = rideToResume?.active === true;
+    if (!isResumingRide) enableDeviceHeadingRef.current();
+    setIsFollowingRide(true);
     setLocationError("");
-    setRideDistanceMeters(0);
-    rideDistanceMetersRef.current = 0;
-    setRideDurationSeconds(0);
+    const restoredPoints = isResumingRide ? rideToResume.breadcrumbs : [];
+    const restoredStartTime = isResumingRide ? rideToResume.startedAt : Date.now();
+    setRideDistanceMeters(isResumingRide ? rideToResume.distanceMeters : 0);
+    rideDistanceMetersRef.current = isResumingRide
+      ? rideToResume.distanceMeters
+      : 0;
+    setRideDurationSeconds(Math.floor((Date.now() - restoredStartTime) / 1000));
     setHasCompletedRide(false);
-    setRidePoints([]);
-    ridePointCount.current = 0;
-    previousRideCoordinates.current = null;
-    setDeviceHeading(null);
-    setCompassHeading(null);
-    rideStartedAtRef.current = Date.now();
+    setRidePoints(restoredPoints);
+    ridePointCount.current = restoredPoints.length;
+    previousRideCoordinates.current =
+      restoredPoints[restoredPoints.length - 1] ?? null;
+    if (isResumingRide) {
+      if (rideToResume.currentLocation) {
+        setCoordinates(rideToResume.currentLocation);
+      }
+      if (rideToResume.carLocation) {
+        setSavedCarLocation(rideToResume.carLocation);
+      }
+    } else {
+      previousRideCoordinates.current = null;
+      setDeviceHeading(null);
+      setCompassHeading(null);
+    }
+    rideStartedAtRef.current = restoredStartTime;
     setRideStartedAt(rideStartedAtRef.current);
     setIsRecordingRide(true);
     setCurrentPage("map");
@@ -464,7 +581,7 @@ function App() {
           message: error.message,
         });
         setLocationError(error.message || "Unable to retrieve your location.");
-        stopRide();
+        stopRideRef.current();
       },
       watchOptions,
     );
@@ -473,7 +590,53 @@ function App() {
       watchId: rideWatchId,
       options: watchOptions,
     });
-  };
+  }, []);
+
+  useEffect(() => {
+    if (initialStoredData.activeRide === null) return undefined;
+
+    const timeoutId = window.setTimeout(() => {
+      if (window.confirm("Resume previous ride?")) {
+        startRide(initialStoredData.activeRide);
+        return;
+      }
+
+      try {
+        localStorage.removeItem(ACTIVE_RIDE_STORAGE_KEY);
+      } catch (error) {
+        setStorageError(`Unable to clear the saved ride: ${error.message}`);
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [initialStoredData.activeRide, startRide]);
+
+  useEffect(() => {
+    if (!isRecordingRide) return undefined;
+
+    const activeRide = {
+      active: true,
+      breadcrumbs: ridePoints,
+      distanceMeters: rideDistanceMeters,
+      startedAt: rideStartedAt,
+      carLocation: savedCarLocation,
+      currentLocation: coordinates,
+    };
+    const error = persistStoredData(ACTIVE_RIDE_STORAGE_KEY, activeRide);
+    if (error) {
+      const timeoutId = window.setTimeout(() => setStorageError(error), 0);
+      return () => window.clearTimeout(timeoutId);
+    }
+
+    return undefined;
+  }, [
+    isRecordingRide,
+    ridePoints,
+    rideDistanceMeters,
+    rideStartedAt,
+    savedCarLocation,
+    coordinates,
+  ]);
 
   const saveCarLocation = () => {
     if (!coordinates) return;
@@ -530,6 +693,8 @@ function App() {
           coordinates={coordinates}
           savedCarLocation={savedCarLocation}
           isRecordingRide={isRecordingRide}
+          isFollowingRide={isFollowingRide}
+          onRideFollowChange={setIsFollowingRide}
           selectedTrailId={selectedTrailId}
           currentDate={currentDate}
           onTrailSelect={selectTrail}
@@ -588,11 +753,12 @@ function App() {
         </div>
       </div>
 
-      {(locationError || storageError || headingError) && (
+      {(locationError || storageError || headingError || wakeLockError) && (
         <div className="app-alerts" aria-live="polite">
           {locationError && <p role="alert">{locationError}</p>}
           {storageError && <p role="alert">{storageError}</p>}
           {headingError && <p role="status">{headingError}</p>}
+          {wakeLockError && <p role="status">{wakeLockError}</p>}
         </div>
       )}
 
