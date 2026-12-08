@@ -15,7 +15,10 @@ import {
   getCurrentTrailDirection,
   getTrailDirectionSymbol,
 } from "./utils/trailDirections";
-import { getTrailheadNavigationUrl } from "./utils/trailheadNavigation";
+import {
+  getGoogleMapsDirectionsUrl,
+  getTrailheadNavigationUrl,
+} from "./utils/trailheadNavigation";
 
 const TrailMap = lazy(() => import("./components/Map"));
 
@@ -152,6 +155,21 @@ function getDistanceInMeters(firstLocation, secondLocation) {
   );
 }
 
+function getBearingInDegrees(firstLocation, secondLocation) {
+  const toRadians = (degrees) => (degrees * Math.PI) / 180;
+  const latitude1 = toRadians(firstLocation.latitude);
+  const latitude2 = toRadians(secondLocation.latitude);
+  const longitudeDifference = toRadians(
+    secondLocation.longitude - firstLocation.longitude,
+  );
+  const y = Math.sin(longitudeDifference) * Math.cos(latitude2);
+  const x =
+    Math.cos(latitude1) * Math.sin(latitude2) -
+    Math.sin(latitude1) * Math.cos(latitude2) * Math.cos(longitudeDifference);
+
+  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+}
+
 function getDeviceCompassHeading(event) {
   if (Number.isFinite(event.webkitCompassHeading)) {
     return (event.webkitCompassHeading + 360) % 360;
@@ -195,6 +213,7 @@ function App() {
   const [rideHistory, setRideHistory] = useState(initialStoredData.rideHistory);
   const [storageError, setStorageError] = useState(initialStoredData.error);
   const [showSavedCarLocation, setShowSavedCarLocation] = useState(false);
+  const [isReturningToCar, setIsReturningToCar] = useState(false);
   const [locationError, setLocationError] = useState("");
   const [headingError, setHeadingError] = useState("");
   const [isLocating, setIsLocating] = useState(false);
@@ -219,6 +238,7 @@ function App() {
   const [ridePoints, setRidePoints] = useState([]);
   const [wakeLockError, setWakeLockError] = useState("");
   const watchId = useRef(null);
+  const navigationWatchId = useRef(null);
   const wakeLock = useRef(null);
   const previousRideCoordinates = useRef(null);
   const ridePointCount = useRef(0);
@@ -228,6 +248,11 @@ function App() {
     coordinates && savedCarLocation
       ? getDistanceInMeters(savedCarLocation, coordinates)
       : null;
+  const bearingToCar =
+    coordinates && savedCarLocation
+      ? getBearingInDegrees(coordinates, savedCarLocation)
+      : null;
+  const carNavigationUrl = getGoogleMapsDirectionsUrl(savedCarLocation);
   const selectedTrail = trails.find((trail) => trail.id === selectedTrailId);
   const selectedTrailDirection = selectedTrail
     ? getCurrentTrailDirection(selectedTrail, currentDate)
@@ -355,6 +380,34 @@ function App() {
     },
     [],
   );
+
+  useEffect(() => {
+    if (!isReturningToCar || isRecordingRide) return undefined;
+    if (!navigator.geolocation) return undefined;
+
+    navigationWatchId.current = navigator.geolocation.watchPosition(
+      ({ coords }) => {
+        setCoordinates({
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+        });
+        setDeviceHeading(
+          Number.isFinite(coords.heading) ? coords.heading : null,
+        );
+      },
+      (error) => {
+        setLocationError(error.message || "Unable to retrieve your location.");
+      },
+      { enableHighAccuracy: true },
+    );
+
+    return () => {
+      if (navigationWatchId.current !== null) {
+        navigator.geolocation.clearWatch(navigationWatchId.current);
+        navigationWatchId.current = null;
+      }
+    };
+  }, [isRecordingRide, isReturningToCar]);
 
   useEffect(() => {
     if (!isDeviceHeadingEnabled) return undefined;
@@ -648,6 +701,17 @@ function App() {
     setShowSavedCarLocation(false);
   };
 
+  const toggleReturnToCar = () => {
+    if (!isReturningToCar && !navigator.geolocation) {
+      setLocationError("Geolocation is not supported by this browser.");
+      return;
+    }
+
+    setLocationError("");
+    setIsReturningToCar(!isReturningToCar);
+    setShowSavedCarLocation(true);
+  };
+
   const findMyLocation = () => {
     if (!navigator.geolocation) {
       setLocationError("Geolocation is not supported by this browser.");
@@ -692,6 +756,7 @@ function App() {
         <TrailMap
           coordinates={coordinates}
           savedCarLocation={savedCarLocation}
+          isReturningToCar={isReturningToCar}
           isRecordingRide={isRecordingRide}
           isFollowingRide={isFollowingRide}
           onRideFollowChange={setIsFollowingRide}
@@ -742,6 +807,11 @@ function App() {
                 showSavedCarLocation={showSavedCarLocation}
                 setShowSavedCarLocation={setShowSavedCarLocation}
                 hasCoordinates={Boolean(coordinates)}
+                coordinates={coordinates}
+                isReturningToCar={isReturningToCar}
+                onToggleReturnToCar={toggleReturnToCar}
+                bearingToCar={bearingToCar}
+                navigationUrl={carNavigationUrl}
               />
               {distanceFromCar !== null && (
                 <p className="car-distance">

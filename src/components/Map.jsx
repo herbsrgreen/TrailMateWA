@@ -473,6 +473,7 @@ function setTrailheadMarkerSize(element, selected) {
 function Map({
   coordinates,
   savedCarLocation,
+  isReturningToCar,
   isRecordingRide,
   isFollowingRide,
   onRideFollowChange,
@@ -496,6 +497,7 @@ function Map({
   const locations = useRef({
     coordinates,
     savedCarLocation,
+    isReturningToCar,
     isRecordingRide,
     deviceHeading,
     compassHeading,
@@ -802,7 +804,10 @@ function Map({
         type: "line",
         source: CAR_DISTANCE_SOURCE_ID,
         layout: {
-          visibility: selectedTrailIdRef.current ? "visible" : "none",
+          visibility:
+            selectedTrailIdRef.current || locations.current.isReturningToCar
+              ? "visible"
+              : "none",
         },
         paint: {
           "line-color": "#168bff",
@@ -924,7 +929,7 @@ function Map({
       mapInstance.setLayoutProperty(
         CAR_DISTANCE_LAYER_ID,
         "visibility",
-        trailVisibility,
+        selectedTrailId || isReturningToCar ? "visible" : "none",
       );
     }
     trailheadMarkers.current.forEach(([trailId, { element }]) => {
@@ -941,22 +946,32 @@ function Map({
     if (selectedTrailId) {
       fitToTrail(mapInstance, selectedTrailId);
     }
-  }, [selectedTrailId]);
+  }, [isReturningToCar, selectedTrailId]);
 
   useEffect(() => {
     const mapInstance = map.current;
-    if (!mapInstance) return;
     locations.current = {
       coordinates,
       savedCarLocation,
+      isReturningToCar,
       isRecordingRide,
       deviceHeading,
       compassHeading,
     };
+    if (!mapInstance) return;
 
     if (coordinates) {
       const currentPosition = [coordinates.longitude, coordinates.latitude];
-      if (isRecordingRide) {
+      if (isReturningToCar && savedCarLocation) {
+        const bounds = new LngLatBounds()
+          .extend(currentPosition)
+          .extend([savedCarLocation.longitude, savedCarLocation.latitude]);
+        mapInstance.fitBounds(bounds, {
+          padding: 80,
+          maxZoom: 16,
+          duration: 500,
+        });
+      } else if (isRecordingRide) {
         if (isFollowingRide) {
           mapInstance.easeTo(
             getRideCameraOptions(
@@ -1033,7 +1048,7 @@ function Map({
       currentLocationArrow.current = null;
     }
 
-    if (!savedCarLocation || !selectedTrailId) {
+    if (!savedCarLocation || (!selectedTrailId && !isReturningToCar)) {
       carLocationMarker.current?.remove();
       carLocationMarker.current = null;
       return;
@@ -1061,6 +1076,7 @@ function Map({
     compassHeading,
     deviceHeading,
     isFollowingRide,
+    isReturningToCar,
     isRecordingRide,
     savedCarLocation,
     selectedTrailId,

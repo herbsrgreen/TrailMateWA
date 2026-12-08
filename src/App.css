@@ -284,6 +284,11 @@
   outline-offset: 3px;
 }
 
+.car-action-popover a:focus-visible {
+  outline: 3px solid #8a9e3f;
+  outline-offset: 3px;
+}
+
 .map-action:disabled {
   cursor: wait;
   opacity: 0.75;
@@ -364,6 +369,27 @@
   font-weight: 700;
   text-align: left;
   cursor: pointer;
+}
+
+.car-action-popover section .car-navigation-button {
+  display: block;
+  min-height: 23px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f9faf7;
+  color: var(--forest);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 23px;
+  text-align: left;
+  text-decoration: none;
+}
+
+.car-action-popover section .car-navigation-button[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 .car-action-popover section button:disabled {
