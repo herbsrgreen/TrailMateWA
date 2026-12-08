@@ -56,7 +56,13 @@
     "difficulty": "Difficult",
     "distance": 1.2,
     "description": "Bam-Bam mountain bike trail in Dwellingup.",
-    "route": "Bam-Bam"
+    "route": "Bam-Bam",
+    "trailhead": {
+      "latitude": -32.77892,
+      "longitude": 116.08254,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "bfg",
@@ -65,7 +71,13 @@
     "difficulty": "Moderate",
     "distance": 2.5,
     "description": "BFG mountain bike trail in Dwellingup.",
-    "route": "BFG"
+    "route": "BFG",
+    "trailhead": {
+      "latitude": -32.691833,
+      "longitude": 116.04855,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "blaze",
@@ -74,7 +86,13 @@
     "difficulty": "Blue",
     "distance": 2.2,
     "description": "Blaze mountain bike trail in Dwellingup.",
-    "route": "Blaze"
+    "route": "Blaze",
+    "trailhead": {
+      "latitude": -32.6946425159107,
+      "longitude": 116.045101398635,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "blue-marron",
@@ -83,7 +101,13 @@
     "difficulty": "Moderate",
     "distance": 2.4,
     "description": "Blue-Marron mountain bike trail in Dwellingup.",
-    "route": "Blue-Marron"
+    "route": "Blue-Marron",
+    "trailhead": {
+      "latitude": -32.7779991546501,
+      "longitude": 116.098245841866,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "boom-boom",
@@ -92,7 +116,13 @@
     "difficulty": "Moderate",
     "distance": 1.3,
     "description": "Boom-Boom mountain bike trail in Dwellingup.",
-    "route": "Boom-Boom"
+    "route": "Boom-Boom",
+    "trailhead": {
+      "latitude": -32.77969,
+      "longitude": 116.08249,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "bullish",
@@ -101,7 +131,13 @@
     "difficulty": "Easy",
     "distance": 0.8,
     "description": "Bullish mountain bike trail in Dwellingup.",
-    "route": "Bullish"
+    "route": "Bullish",
+    "trailhead": {
+      "latitude": -32.7169161389273,
+      "longitude": 116.064125164533,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "busted-nuts",
@@ -110,7 +146,13 @@
     "difficulty": "Difficult",
     "distance": 1.6,
     "description": "Busted-Nuts mountain bike trail in Dwellingup.",
-    "route": "Busted-Nuts"
+    "route": "Busted-Nuts",
+    "trailhead": {
+      "latitude": -32.780323,
+      "longitude": 116.082927,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "captain-hook",
@@ -119,7 +161,13 @@
     "difficulty": "Moderate",
     "distance": 1.3,
     "description": "Captain-Hook mountain bike trail in Dwellingup.",
-    "route": "Captain-Hook"
+    "route": "Captain-Hook",
+    "trailhead": {
+      "latitude": -32.773774,
+      "longitude": 116.087298,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "cloak-and-dagger",
@@ -128,7 +176,13 @@
     "difficulty": "Moderate",
     "distance": 4.2,
     "description": "Cloak-and-Dagger- mountain bike trail in Dwellingup.",
-    "route": "Cloak-and-Dagger-"
+    "route": "Cloak-and-Dagger-",
+    "trailhead": {
+      "latitude": -32.6938157969952,
+      "longitude": 116.026949455527,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "cuckoo",
@@ -137,7 +191,13 @@
     "difficulty": "Moderate",
     "distance": 4.5,
     "description": "Cuckoo mountain bike trail in Dwellingup.",
-    "route": "Cuckoo"
+    "route": "Cuckoo",
+    "trailhead": {
+      "latitude": -32.6601330338653,
+      "longitude": 116.006997190471,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "devils-pass",
@@ -146,7 +206,13 @@
     "difficulty": "Unrated",
     "distance": 1.1,
     "description": "Devils-Pass mountain bike trail in Dwellingup.",
-    "route": "Devils-Pass"
+    "route": "Devils-Pass",
+    "trailhead": {
+      "latitude": -32.7618053835187,
+      "longitude": 116.08751909818,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "electric-blue",
@@ -155,7 +221,13 @@
     "difficulty": "Blue",
     "distance": 0.6,
     "description": "Electric-Blue mountain bike trail in Dwellingup.",
-    "route": "Electric-Blue"
+    "route": "Electric-Blue",
+    "trailhead": {
+      "latitude": -32.716905,
+      "longitude": 116.064117,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "emu-run",
@@ -164,7 +236,13 @@
     "difficulty": "Easy",
     "distance": 1.5,
     "description": "Emu-Run mountain bike trail in Dwellingup.",
-    "route": "Emu-Run"
+    "route": "Emu-Run",
+    "trailhead": {
+      "latitude": -32.7142810380378,
+      "longitude": 116.058617866149,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "fault-line",
@@ -173,7 +251,13 @@
     "difficulty": "Moderate",
     "distance": 2.2,
     "description": "Fault-Line mountain bike trail in Dwellingup.",
-    "route": "Fault-Line"
+    "route": "Fault-Line",
+    "trailhead": {
+      "latitude": -32.786125999129,
+      "longitude": 116.10350065944,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "go-loco",
@@ -182,7 +266,13 @@
     "difficulty": "Easy",
     "distance": 8.6,
     "description": "Go-Loco mountain bike trail in Dwellingup.",
-    "route": "Go-Loco"
+    "route": "Go-Loco",
+    "trailhead": {
+      "latitude": -32.709355135,
+      "longitude": 116.06670391,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "inzamia",
@@ -191,7 +281,13 @@
     "difficulty": "Moderate",
     "distance": 2.1,
     "description": "Inzamia mountain bike trail in Dwellingup.",
-    "route": "Inzamia"
+    "route": "Inzamia",
+    "trailhead": {
+      "latitude": -32.7868548406879,
+      "longitude": 116.088768923581,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "karrakatoa",
@@ -200,7 +296,13 @@
     "difficulty": "Difficult",
     "distance": 1.9,
     "description": "Karrakatoa mountain bike trail in Dwellingup.",
-    "route": "Karrakatoa"
+    "route": "Karrakatoa",
+    "trailhead": {
+      "latitude": -32.786953,
+      "longitude": 116.088889,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "laterite",
@@ -209,7 +311,13 @@
     "difficulty": "Moderate",
     "distance": 1,
     "description": "Laterite mountain bike trail in Dwellingup.",
-    "route": "Laterite"
+    "route": "Laterite",
+    "trailhead": {
+      "latitude": -32.7805113113015,
+      "longitude": 116.08312024289,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "marrinup",
@@ -218,7 +326,13 @@
     "difficulty": "Blue",
     "distance": 7.1,
     "description": "Marrinup mountain bike trail in Dwellingup.",
-    "route": "Marrinup"
+    "route": "Marrinup",
+    "trailhead": {
+      "latitude": -32.702117,
+      "longitude": 116.028433,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "mayhem",
@@ -227,7 +341,13 @@
     "difficulty": "Unrated",
     "distance": 1.3,
     "description": "Mayhem mountain bike trail in Dwellingup.",
-    "route": "Mayhem"
+    "route": "Mayhem",
+    "trailhead": {
+      "latitude": -32.7617694362631,
+      "longitude": 116.087515940656,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "quokkamoly",
@@ -236,7 +356,13 @@
     "difficulty": "Moderate",
     "distance": 1.1,
     "description": "Quokkamoly mountain bike trail in Dwellingup.",
-    "route": "Quokkamoly"
+    "route": "Quokkamoly",
+    "trailhead": {
+      "latitude": -32.779643,
+      "longitude": 116.090067,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "quollity-street",
@@ -245,7 +371,13 @@
     "difficulty": "Easy",
     "distance": 1.3,
     "description": "Quollity-Street mountain bike trail in Dwellingup.",
-    "route": "Quollity-Street"
+    "route": "Quollity-Street",
+    "trailhead": {
+      "latitude": -32.786266,
+      "longitude": 116.103584,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "ripper",
@@ -254,7 +386,13 @@
     "difficulty": "Moderate",
     "distance": 1.2,
     "description": "Ripper mountain bike trail in Dwellingup.",
-    "route": "Ripper"
+    "route": "Ripper",
+    "trailhead": {
+      "latitude": -32.6905072343811,
+      "longitude": 116.036413644818,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "rock-on",
@@ -263,7 +401,13 @@
     "difficulty": "Easy",
     "distance": 1.6,
     "description": "Rock-On mountain bike trail in Dwellingup.",
-    "route": "Rock-On"
+    "route": "Rock-On",
+    "trailhead": {
+      "latitude": -32.7750696915707,
+      "longitude": 116.097950536921,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "shingleback",
@@ -272,7 +416,13 @@
     "difficulty": "Easy",
     "distance": 2.9,
     "description": "Shingleback mountain bike trail in Dwellingup.",
-    "route": "Shingleback"
+    "route": "Shingleback",
+    "trailhead": {
+      "latitude": -32.6906843331467,
+      "longitude": 116.005811999997,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "skipper",
@@ -281,7 +431,13 @@
     "difficulty": "Easy",
     "distance": 0.2,
     "description": "Skipper mountain bike trail in Dwellingup.",
-    "route": "Skipper"
+    "route": "Skipper",
+    "trailhead": {
+      "latitude": -32.7181756665737,
+      "longitude": 116.062919332461,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "slingshot",
@@ -290,7 +446,13 @@
     "difficulty": "Unrated",
     "distance": 1.1,
     "description": "Slingshot mountain bike trail in Dwellingup.",
-    "route": "Slingshot"
+    "route": "Slingshot",
+    "trailhead": {
+      "latitude": -32.7617345737742,
+      "longitude": 116.087476698111,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "snotty-gobble",
@@ -299,7 +461,13 @@
     "difficulty": "Easy",
     "distance": 0.9,
     "description": "Snotty-Gobble mountain bike trail in Dwellingup.",
-    "route": "Snotty-Gobble"
+    "route": "Snotty-Gobble",
+    "trailhead": {
+      "latitude": -32.774883,
+      "longitude": 116.094296,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "solitary",
@@ -308,7 +476,13 @@
     "difficulty": "Easy",
     "distance": 3.2,
     "description": "Solitary mountain bike trail in Dwellingup.",
-    "route": "Solitary"
+    "route": "Solitary",
+    "trailhead": {
+      "latitude": -32.7081358429737,
+      "longitude": 116.048927660818,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "the-luge",
@@ -317,7 +491,13 @@
     "difficulty": "Unrated",
     "distance": 1.5,
     "description": "The-Luge mountain bike trail in Dwellingup.",
-    "route": "The-Luge"
+    "route": "The-Luge",
+    "trailhead": {
+      "latitude": -32.7615556473328,
+      "longitude": 116.087369251653,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "the-mack",
@@ -326,7 +506,13 @@
     "difficulty": "Easy",
     "distance": 3,
     "description": "The-Mack mountain bike trail in Dwellingup.",
-    "route": "The-Mack"
+    "route": "The-Mack",
+    "trailhead": {
+      "latitude": -32.71155069375017,
+      "longitude": 116.0639973669072,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "tombstone",
@@ -335,7 +521,13 @@
     "difficulty": "Moderate",
     "distance": 1.2,
     "description": "Tombstone mountain bike trail in Dwellingup.",
-    "route": "Tombstone"
+    "route": "Tombstone",
+    "trailhead": {
+      "latitude": -32.786834,
+      "longitude": 116.088739,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "turner-hill",
@@ -344,7 +536,13 @@
     "difficulty": "Moderate",
     "distance": 12.4,
     "description": "Turner-Hill mountain bike trail in Dwellingup.",
-    "route": "Turner-Hill"
+    "route": "Turner-Hill",
+    "trailhead": {
+      "latitude": -32.635998063059,
+      "longitude": 116.003662691068,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "waterous-trail",
@@ -353,7 +551,13 @@
     "difficulty": "Moderate",
     "distance": 64.1,
     "description": "Waterous-Trail mountain bike trail in Dwellingup.",
-    "route": "Waterous-Trail"
+    "route": "Waterous-Trail",
+    "trailhead": {
+      "latitude": -32.84614869426088,
+      "longitude": 115.9819838021297,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "whistler",
@@ -362,7 +566,13 @@
     "difficulty": "Moderate",
     "distance": 1.6,
     "description": "Whistler mountain bike trail in Dwellingup.",
-    "route": "Whistler"
+    "route": "Whistler",
+    "trailhead": {
+      "latitude": -32.690499,
+      "longitude": 116.047897,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "world-away",
@@ -371,7 +581,13 @@
     "difficulty": "Easy",
     "distance": 1.3,
     "description": "World-Away mountain bike trail in Dwellingup.",
-    "route": "World-Away"
+    "route": "World-Away",
+    "trailhead": {
+      "latitude": -32.7019737942908,
+      "longitude": 116.026996711223,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "yarri-up",
@@ -380,7 +596,13 @@
     "difficulty": "Easy",
     "distance": 1.9,
     "description": "Yarri-Up mountain bike trail in Dwellingup.",
-    "route": "Yarri-Up"
+    "route": "Yarri-Up",
+    "trailhead": {
+      "latitude": -32.7778402250075,
+      "longitude": 116.098212547372,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "year-one",
@@ -389,7 +611,13 @@
     "difficulty": "Easy",
     "distance": 2.1,
     "description": "Year-One mountain bike trail in Dwellingup.",
-    "route": "Year-One"
+    "route": "Year-One",
+    "trailhead": {
+      "latitude": -32.7803,
+      "longitude": 116.08309,
+      "label": "Provisional trailhead",
+      "provisional": true
+    }
   },
   {
     "id": "jarrahdale-mtb-trail-loop",

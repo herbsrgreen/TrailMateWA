@@ -268,6 +268,7 @@ function App() {
   const trailhead = selectedTrail?.trailhead;
   const trailheadNavigationUrl = getTrailheadNavigationUrl(trailhead);
   const hasTrailheadCoordinates = trailheadNavigationUrl !== null;
+  const isProvisionalTrailhead = trailhead?.provisional === true;
 
   useEffect(() => {
     const now = new Date();
@@ -869,8 +870,12 @@ function App() {
             <div className="trailhead-details-heading">
               <h2 id="selected-trailhead-heading">TRAILHEAD</h2>
               <span
-                className={`trailhead-status${hasTrailheadCoordinates ? " is-available" : ""}`}>
-                {hasTrailheadCoordinates ? "Available" : "Not available"}
+                className={`trailhead-status${hasTrailheadCoordinates ? " is-available" : ""}${isProvisionalTrailhead ? " is-provisional" : ""}`}>
+                {hasTrailheadCoordinates
+                  ? isProvisionalTrailhead
+                    ? "Provisional"
+                    : "Available"
+                  : "Not available"}
               </span>
             </div>
             <p className="trailhead-coordinates">

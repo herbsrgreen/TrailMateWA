@@ -625,6 +625,10 @@
   color: #24643b;
 }
 
+.trailhead-status.is-provisional {
+  color: #8a5a18;
+}
+
 .trailhead-coordinates {
   display: flex;
   flex-wrap: wrap;

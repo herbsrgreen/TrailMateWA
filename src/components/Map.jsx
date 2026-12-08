@@ -398,7 +398,7 @@ function createTrailheadPopupElement(trail) {
   title.textContent = trail.name;
 
   const coordinates = document.createElement("p");
-  coordinates.textContent = `Trailhead: ${trail.trailhead.latitude.toFixed(5)}, ${trail.trailhead.longitude.toFixed(5)}`;
+  coordinates.textContent = `${trail.trailhead.provisional ? "Provisional trailhead" : "Trailhead"}: ${trail.trailhead.latitude.toFixed(5)}, ${trail.trailhead.longitude.toFixed(5)}`;
 
   const navigationUrl = getTrailheadNavigationUrl(trail.trailhead);
   const navigationLink = document.createElement("a");
